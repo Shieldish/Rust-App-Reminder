@@ -2,6 +2,13 @@
 name = "stream-alert"
 version = "0.1.0"
 edition = "2024"
+description = "Application desktop Windows native pour la gestion d'événements et rappels locaux."
+license = "MIT"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
 
 [dependencies]
 anyhow = "1.0.105"
