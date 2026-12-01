@@ -403,13 +403,13 @@ Exigences :
 
 ## Phase 7 - Interface graphique
 
-- [ ] Configurer egui et eframe.
-- [ ] Développer le Dashboard.
-- [ ] Développer la gestion des événements.
-- [ ] Développer les paramètres.
-- [ ] Ajouter les formulaires.
-- [ ] Ajouter la navigation.
-- [ ] Améliorer l'expérience utilisateur.
+- [x] Configurer egui et eframe.
+- [x] Développer le Dashboard.
+- [x] Développer la gestion des événements.
+- [x] Développer les paramètres.
+- [x] Ajouter les formulaires.
+- [x] Ajouter la navigation.
+- [x] Améliorer l'expérience utilisateur.
 
 ## Phase 8 - System Tray et démarrage automatique
 
