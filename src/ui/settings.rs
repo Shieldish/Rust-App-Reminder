@@ -67,7 +67,7 @@ pub fn render(
                         ui.label("Démarrage automatique :");
                         ui.checkbox(
                             &mut state.autostart,
-                            "Lancer StreamAlert au démarrage de Windows (Phase 8)",
+                            "Lancer StreamAlert au démarrage de Windows",
                         );
                         ui.end_row();
 
@@ -211,6 +211,7 @@ fn apply_and_save(
     };
 
     SettingsRepository::new(db.conn()).save(&updated)?;
+    crate::platform::set_autostart_enabled(updated.autostart)?;
     *settings = updated;
     Ok(())
 }

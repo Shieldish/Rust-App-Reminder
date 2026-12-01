@@ -413,10 +413,10 @@ Exigences :
 
 ## Phase 8 - System Tray et démarrage automatique
 
-- [ ] Intégrer System Tray.
-- [ ] Ajouter les actions du menu contextuel.
-- [ ] Gérer la fermeture de la fenêtre.
-- [ ] Configurer le démarrage automatique.
+- [x] Intégrer System Tray.
+- [x] Ajouter les actions du menu contextuel.
+- [x] Gérer la fermeture de la fenêtre.
+- [x] Configurer le démarrage automatique.
 - [ ] Tester le lancement avec Windows.
 
 ## Phase 9 - Import et export ICS

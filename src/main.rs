@@ -14,12 +14,13 @@ use std::time::Duration;
 use anyhow::Result;
 use eframe::egui;
 use tokio::sync::watch;
-use tracing::info;
+use tracing::{info, warn};
 
 use app::StreamAlertApp;
 use config::{AppPaths, init_logging};
 use database::{Database, SettingsRepository};
 use notifications::WindowsToastNotifier;
+use platform::{SystemTray, is_autostart_enabled};
 use scheduler::ReminderScheduler;
 
 fn main() -> Result<()> {
@@ -27,7 +28,10 @@ fn main() -> Result<()> {
 
     let paths = AppPaths::resolve()?;
     let db = Database::open(&paths.db_path)?;
-    let initial_settings = SettingsRepository::new(db.conn()).load()?;
+    let mut initial_settings = SettingsRepository::new(db.conn()).load()?;
+    if let Ok(actual_autostart) = is_autostart_enabled() {
+        initial_settings.autostart = actual_autostart;
+    }
 
     info!(
         data_dir = ?paths.data_dir,
@@ -67,16 +71,29 @@ fn main() -> Result<()> {
     let app_db = Arc::clone(&db);
     let app_settings = Arc::clone(&settings);
     let app_notifier = Arc::clone(&notifier);
+    let initial_notif_enabled = settings
+        .lock()
+        .map(|s| s.notifications_enabled)
+        .unwrap_or(true);
 
     let ui_result = eframe::run_native(
         "StreamAlert",
         native_options,
         Box::new(move |_cc| {
+            let tray = match SystemTray::new(initial_notif_enabled) {
+                Ok(t) => Some(t),
+                Err(err) => {
+                    warn!(error = %err, "Impossible d'initialiser le System Tray");
+                    None
+                }
+            };
+
             Ok(Box::new(StreamAlertApp::new(
                 app_paths,
                 app_db,
                 app_settings,
                 app_notifier,
+                tray,
             )))
         }),
     );
