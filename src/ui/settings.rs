@@ -1,5 +1,6 @@
 use egui::{Color32, RichText, Ui};
 
+use crate::config::AppPaths;
 use crate::database::{Database, EventRepository, SettingsRepository};
 use crate::models::{MissedReminderPolicy, Settings, Theme};
 use crate::notifications::WindowsToastNotifier;
@@ -34,6 +35,7 @@ impl SettingsViewState {
 
 pub fn render(
     ui: &mut Ui,
+    paths: &AppPaths,
     db: &Database,
     settings: &mut Settings,
     notifier: &WindowsToastNotifier,
@@ -184,6 +186,18 @@ pub fn render(
                         });
                     }
                 }
+            });
+
+        ui.add_space(12.0);
+
+        egui::Frame::group(ui.style())
+            .inner_margin(12.0)
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(RichText::new("Stockage local").strong());
+                ui.separator();
+                ui.label(format!("Base SQLite : {}", paths.db_path.display()));
+                ui.label(format!("Journaux : {}", paths.log_dir.display()));
             });
     });
 }

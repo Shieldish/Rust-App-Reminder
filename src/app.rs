@@ -176,6 +176,7 @@ impl eframe::App for StreamAlertApp {
                     let prev = current_settings.clone();
                     ui::settings::render(
                         ui,
+                        &self.paths,
                         &db_guard,
                         &mut current_settings,
                         self.notifier.as_ref(),

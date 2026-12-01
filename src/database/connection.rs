@@ -88,3 +88,106 @@ impl Database {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use chrono::Duration;
+
+    use super::*;
+    use crate::database::{EventRepository, SettingsRepository};
+    use crate::models::{MissedReminderPolicy, Settings, Theme};
+    use crate::scheduler::{DEFAULT_GRACE_WINDOW_SECS, NotificationPayload, Notifier, ReminderScheduler};
+    use crate::services::EventService;
+
+    #[derive(Default)]
+    struct CountingNotifier(std::sync::atomic::AtomicUsize);
+
+    impl Notifier for CountingNotifier {
+        fn notify(&self, _payload: &NotificationPayload) -> Result<()> {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn persistence_and_scheduler_state_survive_disk_restart() {
+        let temp_dir = std::env::temp_dir().join(format!("streamalert_test_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&temp_dir).unwrap();
+        let db_path = temp_dir.join("test.db");
+
+        let event_id;
+        let starts;
+
+        // Session 1 : création, sauvegarde paramètres, premier rappel envoyé
+        {
+            let db = Database::open(&db_path).unwrap();
+            let settings = Settings {
+                theme: Theme::Dark,
+                missed_reminder_policy: MissedReminderPolicy::NotifyLatest,
+                ..Settings::default()
+            };
+            SettingsRepository::new(db.conn()).save(&settings).unwrap();
+
+            starts = EventService::parse_local_datetime(&settings, "2026-12-17", "17:00").unwrap();
+            let ev = EventService::new(db.conn())
+                .create_event("Test Persistance", "Sur disque", starts, None, Some(&[15, 5]), &settings)
+                .unwrap();
+            event_id = ev.id;
+
+            let notifier = CountingNotifier::default();
+            let report = ReminderScheduler::check_and_dispatch(
+                db.conn(),
+                &settings,
+                &notifier,
+                starts - Duration::minutes(15),
+                Duration::seconds(DEFAULT_GRACE_WINDOW_SECS),
+            )
+            .unwrap();
+            assert_eq!(report.sent, 1);
+            assert_eq!(notifier.0.load(std::sync::atomic::Ordering::SeqCst), 1);
+        }
+
+        // Session 2 (redémarrage) : réouverture de la base SQLite sur disque
+        {
+            let db = Database::open(&db_path).unwrap();
+            let settings = SettingsRepository::new(db.conn()).load().unwrap();
+            assert_eq!(settings.theme, Theme::Dark);
+            assert_eq!(settings.timezone, "Africa/Lome");
+
+            let repo = EventRepository::new(db.conn());
+            let loaded = repo.get_by_id(event_id).unwrap().expect("event must persist");
+            assert_eq!(loaded.title, "Test Persistance");
+
+            let reminders = repo.list_reminders_for_event(event_id).unwrap();
+            assert_eq!(reminders.len(), 2);
+            assert!(reminders[0].notified); // 15 min déjà envoyé
+            assert!(!reminders[1].notified); // 5 min encore en attente
+
+            // Vérification que le rappel de 15 min n'est pas renvoyé après redémarrage
+            let notifier = CountingNotifier::default();
+            let report_dup = ReminderScheduler::check_and_dispatch(
+                db.conn(),
+                &settings,
+                &notifier,
+                starts - Duration::minutes(14),
+                Duration::seconds(DEFAULT_GRACE_WINDOW_SECS),
+            )
+            .unwrap();
+            assert_eq!(report_dup.sent, 0);
+
+            // Le rappel de 5 min se déclenche normalement
+            let report_5 = ReminderScheduler::check_and_dispatch(
+                db.conn(),
+                &settings,
+                &notifier,
+                starts - Duration::minutes(5),
+                Duration::seconds(DEFAULT_GRACE_WINDOW_SECS),
+            )
+            .unwrap();
+            assert_eq!(report_5.sent, 1);
+        }
+
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+}
+

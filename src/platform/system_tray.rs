@@ -128,7 +128,7 @@ fn build_default_icon() -> Result<Icon> {
             if dist <= 14.0 {
                 // Disque central blanc pour représenter la cloche/alerte
                 let is_bell = (dy > -7.0 && dy < 4.0 && dx.abs() < 4.5 + (dy + 7.0) * 0.25)
-                    || (dy >= 4.5 && dy <= 7.0 && dx.abs() < 2.0);
+                    || ((4.5..=7.0).contains(&dy) && dx.abs() < 2.0);
                 if is_bell {
                     rgba.extend_from_slice(&[255, 255, 255, 255]);
                 } else {

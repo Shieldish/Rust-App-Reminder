@@ -429,13 +429,13 @@ Exigences :
 
 ## Phase 10 - Tests et optimisation
 
-- [ ] Tests unitaires.
-- [ ] Tests d'intégration.
-- [ ] Tests de notifications.
-- [ ] Tests de persistance.
-- [ ] Tests de redémarrage.
+- [x] Tests unitaires.
+- [x] Tests d'intégration.
+- [x] Tests de notifications.
+- [x] Tests de persistance.
+- [x] Tests de redémarrage.
 - [ ] Tests de consommation mémoire.
-- [ ] Gestion des erreurs.
+- [x] Gestion des erreurs.
 
 ## Phase 11 - Compilation et distribution
 

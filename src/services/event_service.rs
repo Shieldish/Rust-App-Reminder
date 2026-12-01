@@ -87,6 +87,7 @@ impl<'a> EventService<'a> {
     }
 
     /// Modifie un événement existant et met éventuellement à jour ses rappels.
+    #[allow(clippy::too_many_arguments)]
     pub fn update_event(
         &self,
         id: Uuid,
