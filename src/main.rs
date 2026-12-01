@@ -5,6 +5,7 @@ mod models;
 mod notifications;
 mod platform;
 mod scheduler;
+mod services;
 mod ui;
 
 use anyhow::Result;
