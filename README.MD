@@ -421,11 +421,11 @@ Exigences :
 
 ## Phase 9 - Import et export ICS
 
-- [ ] Intégrer un parseur ICS.
-- [ ] Importer les événements.
-- [ ] Gérer les fuseaux horaires.
-- [ ] Détecter les doublons.
-- [ ] Exporter les événements.
+- [x] Intégrer un parseur ICS.
+- [x] Importer les événements.
+- [x] Gérer les fuseaux horaires.
+- [x] Détecter les doublons.
+- [x] Exporter les événements.
 
 ## Phase 10 - Tests et optimisation
 

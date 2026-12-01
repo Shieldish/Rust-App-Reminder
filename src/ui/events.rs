@@ -1,10 +1,12 @@
+use std::collections::HashSet;
+
 use chrono::Utc;
 use egui::{Color32, RichText, Ui};
 use uuid::Uuid;
 
 use crate::database::Database;
 use crate::models::{Event, Reminder, Settings};
-use crate::services::EventService;
+use crate::services::{EventService, IcsService};
 
 /// État du formulaire et des filtres de la vue Événements.
 #[derive(Debug)]
@@ -21,6 +23,7 @@ pub struct EventsViewState {
     pub enabled: bool,
     pub reminders_csv: String,
     pub search_query: String,
+    pub selected_ids: HashSet<Uuid>,
     pub feedback: Option<(String, bool)>,
 }
 
@@ -44,6 +47,7 @@ impl EventsViewState {
             enabled: true,
             reminders_csv,
             search_query: String::new(),
+            selected_ids: HashSet::new(),
             feedback: None,
         }
     }
@@ -91,6 +95,64 @@ pub fn render(
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button("➕ Nouvel événement").clicked() {
                 state.open_new(settings);
+            }
+            if ui.button("📤 Exporter .ics").clicked() {
+                let service = EventService::new(db.conn());
+                let all_events: Vec<Event> = service
+                    .list_events_with_reminders()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|(e, _)| e)
+                    .collect();
+
+                let to_export: Vec<Event> = if state.selected_ids.is_empty() {
+                    all_events
+                } else {
+                    all_events
+                        .into_iter()
+                        .filter(|e| state.selected_ids.contains(&e.id))
+                        .collect()
+                };
+
+                if to_export.is_empty() {
+                    state.feedback = Some(("Aucun événement à exporter.".to_string(), true));
+                } else if let Some(path) = rfd::FileDialog::new()
+                    .add_filter("Calendrier iCalendar", &["ics"])
+                    .set_file_name("streamalert.ics")
+                    .save_file()
+                {
+                    match IcsService::export_to_file(&path, &to_export) {
+                        Ok(()) => {
+                            state.feedback = Some((
+                                format!("{} événement(s) exporté(s) vers {:?}", to_export.len(), path.file_name().unwrap_or_default()),
+                                false,
+                            ));
+                        }
+                        Err(e) => {
+                            state.feedback = Some((format!("Erreur d'export : {}", e), true));
+                        }
+                    }
+                }
+            }
+            if ui.button("📥 Importer .ics").clicked()
+                && let Some(path) = rfd::FileDialog::new()
+                    .add_filter("Calendrier iCalendar", &["ics"])
+                    .pick_file()
+            {
+                match IcsService::import_from_file(db.conn(), &path, settings) {
+                    Ok(report) => {
+                        state.feedback = Some((
+                            format!(
+                                "Import terminé : {} importé(s), {} doublon(s) ignoré(s).",
+                                report.imported, report.skipped_duplicates
+                            ),
+                            false,
+                        ));
+                    }
+                    Err(e) => {
+                        state.feedback = Some((format!("Erreur d'import : {}", e), true));
+                    }
+                }
             }
         });
     });
@@ -150,8 +212,17 @@ pub fn render(
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
+                        let mut selected = state.selected_ids.contains(&ev.id);
+                        if ui.checkbox(&mut selected, "").on_hover_text("Sélectionner pour l'export").changed() {
+                            if selected {
+                                state.selected_ids.insert(ev.id);
+                            } else {
+                                state.selected_ids.remove(&ev.id);
+                            }
+                        }
+
                         let mut enabled = ev.enabled;
-                        if ui.checkbox(&mut enabled, "").changed() {
+                        if ui.checkbox(&mut enabled, "").on_hover_text("Activer / désactiver").changed() {
                             toggle_action = Some((ev.id, enabled));
                         }
 
