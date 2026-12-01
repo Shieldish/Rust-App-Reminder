@@ -366,13 +366,13 @@ Exigences :
 
 ## Phase 3 — Base de données
 
-- [ ] Configurer SQLite.
-- [ ] Créer les migrations.
-- [ ] Créer la table events.
-- [ ] Créer la table reminders.
-- [ ] Créer la table settings.
-- [ ] Développer les repositories.
-- [ ] Tester les opérations CRUD.
+- [x] Configurer SQLite.
+- [x] Créer les migrations.
+- [x] Créer la table events.
+- [x] Créer la table reminders.
+- [x] Créer la table settings.
+- [x] Développer les repositories.
+- [x] Tester les opérations CRUD.
 
 ## Phase 4 — Gestion des événements
 
