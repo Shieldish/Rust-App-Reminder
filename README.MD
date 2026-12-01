@@ -376,21 +376,21 @@ Exigences :
 
 ## Phase 4 — Gestion des événements
 
-- [ ] Créer les événements.
-- [ ] Modifier les événements.
-- [ ] Supprimer les événements.
-- [ ] Activer et désactiver les événements.
-- [ ] Gérer les dates et heures.
-- [ ] Configurer les rappels.
+- [x] Créer les événements.
+- [x] Modifier les événements.
+- [x] Supprimer les événements.
+- [x] Activer et désactiver les événements.
+- [x] Gérer les dates et heures.
+- [x] Configurer les rappels.
 
 ## Phase 5 — Reminder Scheduler
 
-- [ ] Développer le scheduler.
-- [ ] Détecter les rappels arrivés à échéance.
-- [ ] Empêcher les doublons.
-- [ ] Persister l'état des rappels.
-- [ ] Gérer les redémarrages.
-- [ ] Tester les différents délais.
+- [x] Développer le scheduler.
+- [x] Détecter les rappels arrivés à échéance.
+- [x] Empêcher les doublons.
+- [x] Persister l'état des rappels.
+- [x] Gérer les redémarrages.
+- [x] Tester les différents délais.
 
 ## Phase 6 — Notifications Windows
 
