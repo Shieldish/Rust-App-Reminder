@@ -271,6 +271,34 @@ impl<'a> EventRepository<'a> {
         rows.collect::<rusqlite::Result<Vec<_>>>()
             .context("Échec du décodage des rappels en attente")
     }
+
+    /// Retourne l'historique des notifications déjà envoyées, trié du plus récent au plus ancien.
+    pub fn list_notification_history(&self, limit: usize) -> Result<Vec<(Event, Reminder)>> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT
+                    e.id, e.title, e.description, e.starts_at, e.ends_at, e.enabled, e.created_at, e.updated_at,
+                    r.id, r.event_id, r.minutes_before, r.notified, r.notified_at
+                 FROM reminders r
+                 INNER JOIN events e ON e.id = r.event_id
+                 WHERE r.notified = 1
+                 ORDER BY r.notified_at DESC, e.starts_at DESC
+                 LIMIT ?1",
+            )
+            .context("Échec de la préparation de list_notification_history")?;
+
+        let rows = stmt
+            .query_map(params![limit as i64], |row| {
+                let event = row_to_event_offset(row, 0)?;
+                let reminder = row_to_reminder_offset(row, 8)?;
+                Ok((event, reminder))
+            })
+            .context("Échec de la lecture de l'historique des notifications")?;
+
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .context("Échec du décodage de l'historique des notifications")
+    }
 }
 
 fn timestamp_to_utc(ts: i64) -> rusqlite::Result<DateTime<Utc>> {

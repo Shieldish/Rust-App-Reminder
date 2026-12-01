@@ -1,4 +1,4 @@
-# StreamAlert — Cahier des charges et plan de développement
+# StreamAlert - Cahier des charges et plan de développement
 
 **Version :** 1.0  
 **Statut :** Initialisation du projet  
@@ -347,7 +347,7 @@ Exigences :
 
 # 10. Feuille de route de développement
 
-## Phase 1 — Initialisation
+## Phase 1 - Initialisation
 
 - [x] Vérifier l'installation de Rust.
 - [x] Vérifier Cargo.
@@ -356,7 +356,7 @@ Exigences :
 - [x] Ajouter les premières dépendances.
 - [x] Vérifier la compilation.
 
-## Phase 2 — Structure et configuration
+## Phase 2 - Structure et configuration
 
 - [x] Créer l'arborescence modulaire.
 - [x] Créer les modules Rust.
@@ -364,7 +364,7 @@ Exigences :
 - [x] Définir la configuration de l'application.
 - [x] Configurer les logs.
 
-## Phase 3 — Base de données
+## Phase 3 - Base de données
 
 - [x] Configurer SQLite.
 - [x] Créer les migrations.
@@ -374,7 +374,7 @@ Exigences :
 - [x] Développer les repositories.
 - [x] Tester les opérations CRUD.
 
-## Phase 4 — Gestion des événements
+## Phase 4 - Gestion des événements
 
 - [x] Créer les événements.
 - [x] Modifier les événements.
@@ -383,7 +383,7 @@ Exigences :
 - [x] Gérer les dates et heures.
 - [x] Configurer les rappels.
 
-## Phase 5 — Reminder Scheduler
+## Phase 5 - Reminder Scheduler
 
 - [x] Développer le scheduler.
 - [x] Détecter les rappels arrivés à échéance.
@@ -392,15 +392,16 @@ Exigences :
 - [x] Gérer les redémarrages.
 - [x] Tester les différents délais.
 
-## Phase 6 — Notifications Windows
+## Phase 6 - Notifications Windows
 
-- [ ] Intégrer les notifications natives.
-- [ ] Définir les modèles de notifications.
-- [ ] Afficher les notifications.
+- [x] Intégrer les notifications natives.
+- [x] Définir les modèles de notifications.
+- [x] Afficher les notifications.
+- [ ] Enregistrer l'identité de l'application (AUMID) pour les applications desktop.
 - [ ] Tester les notifications en arrière-plan.
 - [ ] Vérifier leur fonctionnement après redémarrage.
 
-## Phase 7 — Interface graphique
+## Phase 7 - Interface graphique
 
 - [ ] Configurer egui et eframe.
 - [ ] Développer le Dashboard.
@@ -410,7 +411,7 @@ Exigences :
 - [ ] Ajouter la navigation.
 - [ ] Améliorer l'expérience utilisateur.
 
-## Phase 8 — System Tray et démarrage automatique
+## Phase 8 - System Tray et démarrage automatique
 
 - [ ] Intégrer System Tray.
 - [ ] Ajouter les actions du menu contextuel.
@@ -418,7 +419,7 @@ Exigences :
 - [ ] Configurer le démarrage automatique.
 - [ ] Tester le lancement avec Windows.
 
-## Phase 9 — Import et export ICS
+## Phase 9 - Import et export ICS
 
 - [ ] Intégrer un parseur ICS.
 - [ ] Importer les événements.
@@ -426,7 +427,7 @@ Exigences :
 - [ ] Détecter les doublons.
 - [ ] Exporter les événements.
 
-## Phase 10 — Tests et optimisation
+## Phase 10 - Tests et optimisation
 
 - [ ] Tests unitaires.
 - [ ] Tests d'intégration.
@@ -436,7 +437,7 @@ Exigences :
 - [ ] Tests de consommation mémoire.
 - [ ] Gestion des erreurs.
 
-## Phase 11 — Compilation et distribution
+## Phase 11 - Compilation et distribution
 
 - [ ] Compiler en mode Release.
 - [ ] Générer l'exécutable Windows.
@@ -494,4 +495,4 @@ Aucun backend distant ne sera nécessaire.
 
 **Principe de développement :** construire progressivement une application fiable, modulaire et maintenable, en validant chaque composant avant de passer au suivant.
 
-**Priorité immédiate :** initialisation du projet Rust, structuration des modules et mise en place de SQLite.
+**Priorité immédiate :** finaliser l'enregistrement AUMID et valider les notifications Windows, puis intégrer leur exécution dans l'application.
