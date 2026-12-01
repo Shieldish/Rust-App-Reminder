@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
 use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use crate::models::DEFAULT_REMINDER_MINUTES;
@@ -57,20 +57,19 @@ const STREAMS: &[Stream] = &[
 
 /// Précharge une seule fois les streams annoncés avec une heure précise sur la page officielle.
 pub fn seed_official_streams(conn: &Connection) -> Result<bool> {
-    let already_seeded: bool = conn
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM settings WHERE key = ?1)",
-            params![SEED_KEY],
-            |row| row.get(0),
-        )
-        .context("Impossible de vérifier si le programme officiel a déjà été préchargé")?;
-    if already_seeded {
-        return Ok(false);
-    }
-
     let tx = conn
         .unchecked_transaction()
         .context("Impossible de démarrer la transaction de préchargement des streams")?;
+    let claimed = tx
+        .execute(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES (?1, 'true')",
+            params![SEED_KEY],
+        )
+        .context("Impossible de réserver le préchargement des streams")?;
+    if claimed == 0 {
+        return Ok(false);
+    }
+
     for stream in STREAMS {
         let starts_at = parse_utc(stream.start_date, stream.start_time)?;
         let ends_at = stream
@@ -106,11 +105,6 @@ pub fn seed_official_streams(conn: &Connection) -> Result<bool> {
         }
     }
 
-    tx.execute(
-        "INSERT INTO settings (key, value) VALUES (?1, 'true')",
-        params![SEED_KEY],
-    )
-    .context("Impossible d'enregistrer l'état du préchargement des streams")?;
     tx.commit()
         .context("Impossible de valider le préchargement des streams")?;
 
