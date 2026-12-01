@@ -17,6 +17,7 @@ chrono-tz = "0.10.4"
 dirs = "7.0.0"
 eframe = "0.37.0"
 egui = "0.37.0"
+image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
 rfd = "0.18.0"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }

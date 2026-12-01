@@ -104,7 +104,14 @@ pub fn render(
                 if upcoming.is_empty() {
                     ui.label("Aucun événement à venir.");
                 } else {
+                    let mut current_month: Option<String> = None;
                     for ev in upcoming.iter().take(10) {
+                        let month_key = settings.format_datetime(ev.starts_at, "%Y-%m");
+                        if current_month.as_deref() != Some(month_key.as_str()) {
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(crate::ui::month_title(&month_key)).strong());
+                            current_month = Some(month_key);
+                        }
                         render_compact_event(ui, ev, settings);
                     }
                 }

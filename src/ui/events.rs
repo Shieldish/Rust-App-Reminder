@@ -7,6 +7,7 @@ use uuid::Uuid;
 use crate::database::Database;
 use crate::models::{Event, Reminder, Settings};
 use crate::services::{EventService, IcsService};
+use crate::ui::month_title;
 
 /// État du formulaire et des filtres de la vue Événements.
 #[derive(Debug)]
@@ -206,7 +207,16 @@ pub fn render(
             return;
         }
 
+        let mut current_month: Option<String> = None;
         for (ev, reminders) in filtered {
+            let month_key = settings.format_datetime(ev.starts_at, "%Y-%m");
+            if current_month.as_deref() != Some(&month_key) {
+                ui.add_space(6.0);
+                ui.heading(month_title(&month_key));
+                ui.separator();
+                current_month = Some(month_key);
+            }
+
             egui::Frame::group(ui.style())
                 .inner_margin(8.0)
                 .show(ui, |ui| {

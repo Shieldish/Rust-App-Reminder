@@ -203,6 +203,18 @@ L'utilisateur doit pouvoir :
 - Définir une date et une heure de fin.
 - Configurer des rappels personnalisés.
 
+**Préchargement initial :** au premier démarrage, StreamAlert ajoute une fois les streams annoncés avec une heure précise dans [le programme officiel de décembre 2026](https://worldofwarships.com/fr/news/community/community-drops-december-26/). Les heures sont stockées en UTC et les listes sont regroupées par mois :
+
+| Date | Stream | Horaire UTC |
+|---|---|---|
+| 4 décembre 2026 | Tchèque | 17:00–19:00 |
+| 8 décembre 2026 | Français | 17:00–19:00 |
+| 9 décembre 2026 | Allemand | 17:00–19:00 |
+| 16 décembre 2026 | Polonais | 17:00–19:00 |
+| 17 décembre 2026 | Anglais | Début à 17:00 |
+
+L'article mentionne aussi Armchair Admirals le 11 décembre, sans heure de début; cet événement n'est pas préchargé afin de ne pas inventer d'horaire.
+
 ## 6.3. Gestion des rappels
 
 Configuration par défaut :
@@ -439,10 +451,10 @@ Exigences :
 
 ## Phase 11 - Compilation et distribution
 
-- [ ] Compiler en mode Release.
-- [ ] Générer l'exécutable Windows.
+- [x] Compiler en mode Release.
+- [x] Générer l'exécutable Windows.
 - [ ] Créer un installateur.
-- [ ] Configurer les métadonnées de l'application.
+- [x] Configurer les métadonnées de l'application.
 - [ ] Publier sur GitHub Releases.
 - [ ] Documenter l'installation et l'utilisation.
 

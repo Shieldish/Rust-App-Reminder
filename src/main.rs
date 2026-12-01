@@ -22,7 +22,7 @@ use app::StreamAlertApp;
 use config::{AppPaths, init_logging};
 use database::{Database, SettingsRepository};
 use notifications::WindowsToastNotifier;
-use platform::{SystemTray, is_autostart_enabled};
+use platform::{SystemTray, is_autostart_enabled, load_window_icon};
 use scheduler::ReminderScheduler;
 
 fn main() -> Result<()> {
@@ -30,6 +30,9 @@ fn main() -> Result<()> {
 
     let paths = AppPaths::resolve()?;
     let db = Database::open(&paths.db_path)?;
+    if database::seed_official_streams(db.conn())? {
+        info!("Programme officiel des streams de décembre préchargé");
+    }
     let mut initial_settings = SettingsRepository::new(db.conn()).load()?;
     if let Ok(actual_autostart) = is_autostart_enabled() {
         initial_settings.autostart = actual_autostart;
@@ -61,9 +64,11 @@ fn main() -> Result<()> {
         shutdown_rx,
     ));
 
+    let app_icon = load_window_icon()?;
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("StreamAlert")
+            .with_icon(app_icon)
             .with_inner_size([920.0, 620.0])
             .with_min_inner_size([680.0, 480.0]),
         ..Default::default()

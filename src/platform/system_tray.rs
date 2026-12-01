@@ -2,6 +2,8 @@ use anyhow::{Context, Result};
 use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
+use crate::platform::app_icon::load_rgba;
+
 /// Actions déclenchées depuis l'icône de la zone de notification Windows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayAction {
@@ -112,33 +114,9 @@ fn toggle_menu_label(notifications_enabled: bool) -> &'static str {
     }
 }
 
-/// Génère une icône RGBA 32x32 simple (cercle bleu avec point d'alerte blanc)
-/// afin de fonctionner même sans fichier `.ico` externe.
+/// Construit l'icône 32x32 de la zone de notification à partir de l'image fournie.
 fn build_default_icon() -> Result<Icon> {
     const SIZE: u32 = 32;
-    let mut rgba = Vec::with_capacity((SIZE * SIZE * 4) as usize);
-    let center = (SIZE as f32 - 1.0) / 2.0;
-
-    for y in 0..SIZE {
-        for x in 0..SIZE {
-            let dx = x as f32 - center;
-            let dy = y as f32 - center;
-            let dist = (dx * dx + dy * dy).sqrt();
-
-            if dist <= 14.0 {
-                // Disque central blanc pour représenter la cloche/alerte
-                let is_bell = (dy > -7.0 && dy < 4.0 && dx.abs() < 4.5 + (dy + 7.0) * 0.25)
-                    || ((4.5..=7.0).contains(&dy) && dx.abs() < 2.0);
-                if is_bell {
-                    rgba.extend_from_slice(&[255, 255, 255, 255]);
-                } else {
-                    rgba.extend_from_slice(&[38, 132, 255, 255]);
-                }
-            } else {
-                rgba.extend_from_slice(&[0, 0, 0, 0]);
-            }
-        }
-    }
-
+    let rgba = load_rgba(SIZE)?;
     Icon::from_rgba(rgba, SIZE, SIZE).context("Impossible de construire l'icône RGBA du tray")
 }
